@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050a18" />
+  <title>CashOrbit Admin App — Demo Control Center</title>
+
+  <!-- Optional Telegram WebApps SDK so Admin can also open this App inside Telegram -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Admin Stylesheet (Replace with hosted URL in Blogger) -->
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div id="admin-toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- ==================== ADMIN LOGIN SCREEN ==================== -->
+  <section id="admin-login-screen" class="login-screen">
+    <div class="glass-card login-card">
+      <div class="login-brand">
+        <svg class="logo-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <ellipse cx="60" cy="60" rx="50" ry="22" transform="rotate(-24 60 60)" stroke="#00E5FF" stroke-width="5" />
+          <circle cx="60" cy="60" r="28" fill="#FFD54F" />
+          <path d="M67 51.5C64.8 49.5 61.9 48.5 58.8 48.8C53.6 49.3 49.8 53.7 49.8 60C49.8 66.3 53.6 70.7 58.8 71.2C62 71.5 64.9 70.4 67 68.3" stroke="#5D3A00" stroke-width="4.5" stroke-linecap="round" />
+        </svg>
+        <div>
+          <h1>CashOrbit <span>Admin</span></h1>
+          <span class="badge-demo">DEMO CONTROL APP</span>
+        </div>
+      </div>
+
+      <p class="muted-text">Sign in with your pre-authorized Firebase Administrator Email &amp; Password. Public registration is disabled.</p>
+
+      <form id="admin-login-form" class="form-stack" novalidate>
+        <div class="form-group">
+          <label for="admin-email">Admin Email</label>
+          <input id="admin-email" type="email" autocomplete="username" placeholder="admin@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="admin-password">Password</label>
+          <input id="admin-password" type="password" autocomplete="current-password" placeholder="Enter password" required />
+        </div>
+        <p id="admin-login-error" class="error-text hidden"></p>
+        <button id="btn-admin-login" class="btn btn-primary btn-full" type="submit">Sign In to Admin App</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== ADMIN APP SHELL ==================== -->
+  <div id="admin-app-shell" class="admin-shell hidden">
+    <!-- Sidebar (Desktop) / Bottom Bar (Mobile App) -->
+    <aside class="admin-nav" aria-label="Admin Navigation">
+      <div class="nav-brand">
+        <svg class="logo-svg-sm" viewBox="0 0 120 120" fill="none">
+          <ellipse cx="60" cy="60" rx="50" ry="22" transform="rotate(-24 60 60)" stroke="#00E5FF" stroke-width="5" />
+          <circle cx="60" cy="60" r="28" fill="#FFD54F" />
+        </svg>
+        <div>
+          <strong>CashOrbit</strong>
+          <small class="accent-cyan">ADMIN APP</small>
+        </div>
+      </div>
+
+      <nav class="nav-links">
+        <button class="admin-nav-btn active" data-view="dashboard" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="3" width="7" height="9" rx="1.5" />
+            <rect x="14" y="3" width="7" height="5" rx="1.5" />
+            <rect x="14" y="12" width="7" height="9" rx="1.5" />
+            <rect x="3" y="16" width="7" height="5" rx="1.5" />
+          </svg>
+          <span>Overview</span>
+        </button>
+
+        <button class="admin-nav-btn" data-view="users" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
+          </svg>
+          <span>Users</span>
+        </button>
+
+        <button class="admin-nav-btn" data-view="withdrawals" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="2" y="5" width="20" height="14" rx="2.5" />
+            <path d="M12 15l3-3-3-3M9 12h6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Payouts</span>
+        </button>
+
+        <button class="admin-nav-btn" data-view="settings" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z" />
+          </svg>
+          <span>Settings</span>
+        </button>
+
+        <button class="admin-nav-btn" data-view="leaderboard" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M8 21h8m-4-4v4M7 4h10v7a5 5 0 01-10 0V4z" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Ranks</span>
+        </button>
+
+        <button class="admin-nav-btn" data-view="logs" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9h6m-6 4h4" stroke-linecap="round" />
+          </svg>
+          <span>Logs</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Content Area -->
+    <div class="admin-main-wrap">
+      <header class="admin-topbar">
+        <div>
+          <h2 id="topbar-title">Admin Overview</h2>
+          <span class="muted-text">Admin UID: <code id="admin-uid-label">--</code></span>
+        </div>
+        <button id="btn-admin-logout" class="btn btn-sm btn-glass" type="button">Logout</button>
+      </header>
+
+      <main class="admin-content">
+        <!-- ==================== DASHBOARD VIEW ==================== -->
+        <section id="admin-view-dashboard" class="admin-view active">
+          <div class="demo-banner">
+            <strong>ZERO-COST DEMO MODE:</strong> All balances and withdrawal approvals are simulated for demonstration. No real money is processed.
+          </div>
+
+          <div class="kpi-grid">
+            <div class="glass-card kpi-card">
+              <span class="muted-text">Total Demo Users</span>
+              <strong id="stat-total-users" class="kpi-val">0</strong>
+            </div>
+            <div class="glass-card kpi-card">
+              <span class="muted-text">Active Demo Users</span>
+              <strong id="stat-active-users" class="kpi-val accent-cyan">0</strong>
+            </div>
+            <div class="glass-card kpi-card">
+              <span class="muted-text">Demo Coins Issued</span>
+              <strong id="stat-total-coins" class="kpi-val accent-gold">0</strong>
+            </div>
+            <div class="glass-card kpi-card">
+              <span class="muted-text">Total Demo Referrals</span>
+              <strong id="stat-total-referrals" class="kpi-val">0</strong>
+            </div>
+            <div class="glass-card kpi-card">
+              <span class="muted-text">Pending Demo Requests</span>
+              <strong id="stat-pending-withdrawals" class="kpi-val accent-gold">0</strong>
+            </div>
+            <div class="glass-card kpi-card">
+              <span class="muted-text">Approved (Demo)</span>
+              <strong id="stat-approved-withdrawals" class="kpi-val accent-success">0</strong>
+            </div>
+            <div class="glass-card kpi-card">
+              <span class="muted-text">Today's Demo Activity</span>
+              <strong id="stat-today-coins" class="kpi-val accent-cyan">0 Coins</strong>
+            </div>
+          </div>
+
+          <div class="dashboard-two-col">
+            <div class="glass-card">
+              <h3>Demo Activity Snapshot</h3>
+              <p class="muted-text">Live distribution across users, referrals &amp; demo requests</p>
+              <div id="dashboard-chart-wrap" class="chart-wrap"></div>
+            </div>
+
+            <div class="glass-card">
+              <h3>Recent Pending Demo Withdrawals</h3>
+              <div id="dashboard-recent-withdrawals" class="stack-list mt-12"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== USERS VIEW ==================== -->
+        <section id="admin-view-users" class="admin-view">
+          <div class="glass-card toolbar-card">
+            <input id="user-search-input" type="search" placeholder="Search by display name or Firebase UID..." />
+          </div>
+          <div id="admin-users-list" class="stack-list"></div>
+        </section>
+
+        <!-- ==================== WITHDRAWALS VIEW ==================== -->
+        <section id="admin-view-withdrawals" class="admin-view">
+          <div class="demo-banner">
+            <strong>DEMO ONLY:</strong> Approving a request marks it <em>Approved (Demo)</em> for UI testing and never triggers a real payment.
+          </div>
+          <div class="glass-card toolbar-card">
+            <label for="withdrawal-filter-status" class="muted-text">Filter Status:</label>
+            <select id="withdrawal-filter-status">
+              <option value="All">All Requests</option>
+              <option value="Pending">Pending</option>
+              <option value="Approved (Demo)">Approved (Demo)</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+          <div id="admin-withdrawals-list" class="stack-list"></div>
+        </section>
+
+        <!-- ==================== SETTINGS VIEW ==================== -->
+        <section id="admin-view-settings" class="admin-view">
+          <form id="admin-settings-form" class="glass-card form-stack">
+            <h3>Platform, Rewards &amp; Monetag Settings</h3>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="set-conversion-rate">BDT per 1,000 Demo Coins (Illustrative)</label>
+                <input id="set-conversion-rate" type="number" min="1" step="0.5" required />
+              </div>
+              <div class="form-group">
+                <label for="set-min-withdrawal">Min Demo Withdrawal (Coins)</label>
+                <input id="set-min-withdrawal" type="number" min="100" step="50" required />
+              </div>
+              <div class="form-group">
+                <label for="set-daily-bonus">Daily Bonus (Demo Coins)</label>
+                <input id="set-daily-bonus" type="number" min="1" required />
+              </div>
+              <div class="form-group">
+                <label for="set-referral-reward">Referral Reward (Demo Coins)</label>
+                <input id="set-referral-reward" type="number" min="0" required />
+              </div>
+              <div class="form-group">
+                <label for="set-ad-reward">Watch Ad Demo Reward (Coins)</label>
+                <input id="set-ad-reward" type="number" min="0" required />
+              </div>
+              <div class="form-group">
+                <label for="set-ad-cooldown">Ad Cooldown (Seconds)</label>
+                <input id="set-ad-cooldown" type="number" min="5" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="set-monetag-zone">Monetag Zone ID</label>
+              <input id="set-monetag-zone" type="text" placeholder="e.g. 1234567 (Leave blank if not configured)" />
+            </div>
+
+            <div class="toggle-grid">
+              <label class="toggle-item"><input id="set-ads-enabled" type="checkbox" /> Enable Ads Display</label>
+              <label class="toggle-item"><input id="set-ad-sim-enabled" type="checkbox" /> Enable Demo Ad Simulation</label>
+              <label class="toggle-item"><input id="set-demo-mode" type="checkbox" /> Demo Mode Active</label>
+              <label class="toggle-item"><input id="set-maintenance-mode" type="checkbox" /> Maintenance Mode</label>
+            </div>
+
+            <div class="form-group">
+              <label for="set-maintenance-msg">Maintenance Message</label>
+              <input id="set-maintenance-msg" type="text" placeholder="CashOrbit Demo is temporarily paused." />
+            </div>
+
+            <button id="btn-save-settings" class="btn btn-primary" type="submit">Save All Settings</button>
+          </form>
+
+          <!-- Special Demo Tasks Manager -->
+          <div class="glass-card form-stack">
+            <h3>Special Demo Tasks</h3>
+            <form id="form-add-special-task" class="form-grid-3">
+              <input id="task-title-input" type="text" placeholder="Task title" required />
+              <input id="task-desc-input" type="text" placeholder="Short description" required />
+              <div class="inline-row">
+                <input id="task-reward-input" type="number" min="1" placeholder="Coins" required />
+                <button class="btn btn-sm btn-gold" type="submit">Add</button>
+              </div>
+            </form>
+            <div id="admin-special-tasks-list" class="stack-list"></div>
+          </div>
+
+          <!-- Announcements Manager -->
+          <div class="glass-card form-stack">
+            <h3>App Announcements</h3>
+            <form id="form-create-announcement" class="form-stack">
+              <input id="ann-title-input" type="text" placeholder="Announcement title" required />
+              <input id="ann-msg-input" type="text" placeholder="Announcement message for users..." required />
+              <button class="btn btn-sm btn-primary" type="submit">Publish Announcement</button>
+            </form>
+            <div id="admin-announcements-list" class="stack-list"></div>
+          </div>
+        </section>
+
+        <!-- ==================== LEADERBOARD VIEW ==================== -->
+        <section id="admin-view-leaderboard" class="admin-view">
+          <form id="admin-lb-settings-form" class="glass-card form-stack">
+            <h3>Leaderboard Configuration</h3>
+            <label class="toggle-item"><input id="lb-enabled" type="checkbox" /> Enable Public Leaderboard</label>
+            <div class="form-grid-3">
+              <div class="form-group">
+                <label for="lb-default-cat">Default Ranking Category</label>
+                <select id="lb-default-cat">
+                  <option value="coinsEarned">Top Earners</option>
+                  <option value="referralsCount">Top Referrers</option>
+                  <option value="tasksCompleted">Top Task Completers</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="lb-display-limit">Display Limit</label>
+                <input id="lb-display-limit" type="number" min="3" max="100" required />
+              </div>
+              <div class="form-group">
+                <label for="lb-reset-label">Reset Period Label</label>
+                <input id="lb-reset-label" type="text" placeholder="e.g. Demo Weekly" required />
+              </div>
+            </div>
+            <button id="btn-save-lb-settings" class="btn btn-primary" type="submit">Save Leaderboard Settings</button>
+          </form>
+
+          <div class="glass-card form-stack">
+            <h3>Demo Leaderboard Reset Tools</h3>
+            <p class="muted-text">Clears a demo leaderboard bucket (users re-populate on their next activity).</p>
+            <div class="btn-wrap-row">
+              <button class="btn btn-sm btn-glass btn-reset-lb" data-period="daily" type="button">Reset Daily</button>
+              <button class="btn btn-sm btn-glass btn-reset-lb" data-period="weekly" type="button">Reset Weekly</button>
+              <button class="btn btn-sm btn-glass btn-reset-lb" data-period="monthly" type="button">Reset Monthly</button>
+              <button class="btn btn-sm btn-danger btn-reset-lb" data-period="allTime" type="button">Reset All Time</button>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <h3>Current Top Demo Rankings (All Time)</h3>
+            <div id="admin-lb-preview-list" class="stack-list mt-12"></div>
+          </div>
+        </section>
+
+        <!-- ==================== LOGS VIEW ==================== -->
+        <section id="admin-view-logs" class="admin-view">
+          <div class="demo-banner">
+            <strong>AUDIT LIMITATION:</strong> Browser-generated admin activity logs are not tamper-proof without a trusted server backend.
+          </div>
+          <div id="admin-logs-list" class="stack-list"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== USER MANAGEMENT & COIN MODAL ==================== -->
+  <div id="modal-admin-user" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card glass-card">
+      <div class="modal-header">
+        <h3 id="modal-user-name">User Details</h3>
+        <button class="modal-close-btn" data-close-modal="modal-admin-user" type="button">&times;</button>
+      </div>
+      <div class="modal-body form-stack">
+        <div class="info-grid">
+          <div><span class="muted-text">UID:</span> <code id="modal-user-uid"></code></div>
+          <div><span class="muted-text">Telegram (Unverified):</span> <span id="modal-user-tg"></span></div>
+          <div><span class="muted-text">Status:</span> <strong id="modal-user-status"></strong></div>
+          <div><span class="muted-text">Demo Balance:</span> <strong id="modal-user-balance" class="accent-gold"></strong></div>
+          <div><span class="muted-text">Referrals:</span> <span id="modal-user-referrals"></span></div>
+        </div>
+
+        <div class="divider"></div>
+        <h4>Account Status</h4>
+        <div class="inline-row">
+          <select id="select-user-status">
+            <option value="active">Active</option>
+            <option value="suspended">Suspended</option>
+          </select>
+          <button id="btn-save-user-status" class="btn btn-sm btn-primary" type="button">Update Status</button>
+        </div>
+
+        <div class="divider"></div>
+        <h4>Manage Demo Coins (DEMO ONLY)</h4>
+        <div class="form-grid-2">
+          <select id="coin-action-type">
+            <option value="add">Add Demo Coins (+)</option>
+            <option value="deduct">Deduct Demo Coins (-)</option>
+            <option value="set">Set Exact Demo Balance (=)</option>
+          </select>
+          <input id="coin-action-amount" type="number" min="0" placeholder="Demo coins amount" />
+        </div>
+        <input id="coin-action-note" type="text" placeholder="Admin note (e.g. Demo test adjustment)" />
+        <button id="btn-apply-coin-action" class="btn btn-gold" type="button">Apply Demo Balance Change</button>
+
+        <div class="divider"></div>
+        <h4>User Demo Transaction History</h4>
+        <div id="modal-user-transactions" class="stack-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== WITHDRAWAL ACTION MODAL ==================== -->
+  <div id="modal-admin-withdrawal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card glass-card">
+      <div class="modal-header">
+        <h3>Demo Withdrawal Request</h3>
+        <button class="modal-close-btn" data-close-modal="modal-admin-withdrawal" type="button">&times;</button>
+      </div>
+      <div class="modal-body form-stack">
+        <div class="demo-banner">
+          <strong>NOT A REAL PAYMENT:</strong> Status updates only simulate workflow in the demo database.
+        </div>
+        <div class="info-grid">
+          <div><span class="muted-text">User:</span> <strong id="w-modal-user"></strong></div>
+          <div><span class="muted-text">Method:</span> <strong id="w-modal-method"></strong></div>
+          <div><span class="muted-text">Account:</span> <code id="w-modal-account"></code></div>
+          <div><span class="muted-text">Demo Coins:</span> <strong id="w-modal-amount" class="accent-gold"></strong></div>
+          <div><span class="muted-text">Illustrative BDT:</span> <strong id="w-modal-bdt"></strong></div>
+          <div><span class="muted-text">Current Status:</span> <strong id="w-modal-status"></strong></div>
+        </div>
+        <div class="form-group">
+          <label for="w-modal-note">Admin Note</label>
+          <input id="w-modal-note" type="text" placeholder="Optional note for user..." />
+        </div>
+        <div class="btn-wrap-row">
+          <button id="btn-w-approve" class="btn btn-sm btn-success" type="button">Approve (Demo)</button>
+          <button id="btn-w-reject" class="btn btn-sm btn-danger" type="button">Reject &amp; Refund Demo Coins</button>
+          <button id="btn-w-cancel" class="btn btn-sm btn-glass" type="button">Mark Cancelled</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRMATION DIALOG ==================== -->
+  <div id="modal-admin-confirm" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-card-sm glass-card">
+      <h3 id="confirm-title">Confirm Action</h3>
+      <p id="confirm-message" class="muted-text"></p>
+      <div class="btn-wrap-row mt-12">
+        <button id="btn-confirm-no" class="btn btn-sm btn-glass" type="button">Cancel</button>
+        <button id="btn-confirm-yes" class="btn btn-sm btn-gold" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Entry Module (Replace with hosted URL in Blogger) -->
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
